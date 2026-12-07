@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set version from tag
+        shell: pwsh
+        run: node scripts/set-version.mjs ${{ github.ref_name }}
+
+      - name: Build portable exe
+        run: npm run build:portable
+
+      - name: SHA-256
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "release\Hub.exe" -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "release\Hub.exe.sha256" -Value "$hash  Hub.exe" -Encoding ascii
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/Hub.exe
+            release/Hub.exe.sha256
+          generate_release_notes: true

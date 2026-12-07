@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-portable
+release
+src-tauri/target
+src-tauri/gen
+.dev
+*.log
+data.json
+data.json.bak
+data.json.tmp
+data.broken-*.json
+data-backup-*.json
+.DS_Store
